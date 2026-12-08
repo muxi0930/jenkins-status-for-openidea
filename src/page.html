@@ -4,10 +4,16 @@
     --js-failed: var(--openidea-danger, #f85149);
     --js-unstable: var(--openidea-warning, #d29922);
     --js-building: var(--openidea-accent, #58a6ff);
+    --js-build-num: #58a6ff;
     --js-muted: var(--openidea-fg-muted, #8b949e);
     --js-border: var(--openidea-border, rgba(128, 128, 128, 0.25));
     --js-hover: var(--openidea-bg-hover, rgba(128, 128, 128, 0.14));
     --js-elevated: var(--openidea-bg-elevated, rgba(128, 128, 128, 0.08));
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --js-build-num: #1d6ce0;
+    }
   }
   * {
     box-sizing: border-box;
@@ -596,6 +602,21 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .node-header:hover {
+    background: var(--js-hover);
+  }
+  .node-card.collapsed .node-header {
+    border-bottom: none;
+  }
+  .node-chevron {
+    font-size: 10px;
+    color: var(--js-muted);
+    width: 10px;
+    text-align: center;
+    flex-shrink: 0;
   }
   .node-name {
     font-weight: 600;
@@ -652,6 +673,34 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-weight: 500;
+  }
+  .exec-task-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .exec-task-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .exec-build-tag {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--openidea-font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--js-build-num);
+    background: color-mix(in srgb, var(--js-build-num) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--js-build-num) 36%, transparent);
+    flex-shrink: 0;
   }
   .exec-idle-text {
     color: var(--js-muted);
@@ -1092,6 +1141,7 @@
     let searchQuery = "";
     let groupByView = true;
     let collapsedGroups = new Set();
+    let collapsedNodes = new Set();
     let expandedJob = null;
     let buildsCache = new Map();
     let loading = false;
@@ -1393,6 +1443,23 @@
         .join("");
     }
 
+    function splitExecutableDisplay(cur) {
+      const full = String(cur.fullDisplayName || "").trim();
+      const explicitNum = cur.number != null ? String(cur.number) : "";
+      if (explicitNum) {
+        const suffixRe = new RegExp(`\\s*#${explicitNum}$`);
+        if (suffixRe.test(full)) {
+          return { title: full.replace(suffixRe, "").trim(), buildNumber: explicitNum };
+        }
+        return { title: full, buildNumber: explicitNum };
+      }
+      const m = full.match(/^(.*?)\s*#(\d+)$/);
+      if (m) {
+        return { title: m[1].trim(), buildNumber: m[2] };
+      }
+      return { title: full, buildNumber: "" };
+    }
+
     function renderExecutorsTab() {
       if (loading && !executorsData) {
         contentEl.innerHTML = `<div class="empty">${escape(T.loadingExecutors)}</div>`;
@@ -1488,12 +1555,20 @@
                             ? `<div class="progress-track"><div class="progress-fill${ex.likelyStuck ? " stuck" : ""}" style="width:${ex.progress}%"></div></div>`
                             : `<div class="progress-track"><div class="progress-fill indeterminate${ex.likelyStuck ? " stuck" : ""}"></div></div>`;
 
+                          const { title: taskTitle, buildNumber } = splitExecutableDisplay(cur);
+                          const buildNumTag = buildNumber
+                            ? `<span class="exec-build-tag">#${escape(buildNumber)}</span>`
+                            : "";
+
                           return `
                             <div class="exec-row${cur.url ? " clickable" : ""}" ${cur.url ? `data-open-url="${escape(cur.url)}"` : ""}>
                               <div class="exec-top">
                                 <span class="lamp sm ${lampCls}"></span>
                                 <span class="exec-num">${escape(label)}</span>
-                                <span class="exec-task" title="${escape(cur.fullDisplayName)}">${escape(cur.fullDisplayName)}</span>
+                                <span class="exec-task-wrap" title="${escape(cur.fullDisplayName)}">
+                                  ${taskTitle ? `<span class="exec-task-name">${escape(taskTitle)}</span>` : ""}
+                                  ${buildNumTag}
+                                </span>
                                 ${ex.likelyStuck ? `<span class="tag danger">${escape(T.stuck)}</span>` : ""}
                                 ${knownPct ? `<span class="exec-pct">${ex.progress}%</span>` : ""}
                               </div>
@@ -1507,16 +1582,21 @@
                         .join("")
                     : `<div class="queue-empty">${escape(T.idle)}</div>`;
 
+                  const collapsed = collapsedNodes.has(node.displayName);
                   return `
-                    <div class="node-card">
-                      <div class="node-header">
+                    <div class="node-card${collapsed ? " collapsed" : ""}">
+                      <div class="node-header" data-toggle-node="${escape(node.displayName)}" aria-expanded="${!collapsed}">
+                        <span class="node-chevron">${collapsed ? "▸" : "▾"}</span>
                         <span class="lamp sm ${nodeLamp}"></span>
                         <span class="node-name" title="${escape(node.displayName)}">${escape(node.displayName)}</span>
                         ${node.offline ? `<span class="tag danger">${escape(T.offline)}</span>` : ""}
                         <span class="node-load">${node.busyExecutors}/${node.numExecutors}</span>
                       </div>
-                      ${node.offline && node.offlineCauseReason ? `<div class="node-offline-reason">${escape(node.offlineCauseReason)}</div>` : ""}
-                      ${execRows}
+                      ${
+                        collapsed
+                          ? ""
+                          : `${node.offline && node.offlineCauseReason ? `<div class="node-offline-reason">${escape(node.offlineCauseReason)}</div>` : ""}${execRows}`
+                      }
                     </div>`;
                 })
                 .join("")
@@ -1648,6 +1728,14 @@
         const key = groupHeader.dataset.toggleGroup;
         if (collapsedGroups.has(key)) collapsedGroups.delete(key);
         else collapsedGroups.add(key);
+        renderContent();
+        return;
+      }
+      const nodeHeader = e.target.closest("[data-toggle-node]");
+      if (nodeHeader) {
+        const key = nodeHeader.dataset.toggleNode;
+        if (collapsedNodes.has(key)) collapsedNodes.delete(key);
+        else collapsedNodes.add(key);
         renderContent();
         return;
       }
