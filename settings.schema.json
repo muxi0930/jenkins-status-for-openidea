@@ -1,0 +1,34 @@
+{
+  "properties": {
+    "serverUrl": {
+      "type": "string",
+      "title": "Jenkins Server URL",
+      "description": "Base URL of your Jenkins instance (e.g. https://jenkins.example.com).",
+      "default": ""
+    },
+    "defaultView": {
+      "type": "string",
+      "title": "Default Jenkins View",
+      "description": "Optional Jenkins view name to load by default (leave empty for all jobs).",
+      "default": ""
+    },
+    "refreshIntervalSeconds": {
+      "type": "number",
+      "title": "Auto-refresh interval (seconds)",
+      "description": "Default auto-refresh interval in seconds (0 = off, 5, 10, 30, 60, 1800, 3600). Can also be changed directly from the sidebar dropdown.",
+      "default": 30
+    },
+    "requestTimeoutMs": {
+      "type": "number",
+      "title": "HTTP request timeout (ms)",
+      "description": "Timeout for Jenkins REST API requests in milliseconds.",
+      "default": 10000
+    },
+    "confirmBeforeDeploy": {
+      "type": "boolean",
+      "title": "Confirm before deploy",
+      "description": "Show a confirmation dialog before triggering any Jenkins build or deployment.",
+      "default": true
+    }
+  }
+}

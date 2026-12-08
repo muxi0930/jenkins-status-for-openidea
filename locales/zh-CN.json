@@ -1,0 +1,8 @@
+{
+  "view.jenkins-status.title": "Jenkins 状态",
+  "command.open-board.title": "Jenkins 状态：打开看板",
+  "command.refresh.title": "Jenkins 状态：刷新",
+  "command.configure-server.title": "Jenkins 状态：配置服务器地址",
+  "command.configure-credentials.title": "Jenkins 状态：配置凭据",
+  "command.clear-credentials.title": "Jenkins 状态：清除凭据"
+}

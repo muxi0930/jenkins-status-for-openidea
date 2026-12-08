@@ -1,0 +1,1837 @@
+<style>
+  :root {
+    --js-success: var(--openidea-success, #3fb950);
+    --js-failed: var(--openidea-danger, #f85149);
+    --js-unstable: var(--openidea-warning, #d29922);
+    --js-building: var(--openidea-accent, #58a6ff);
+    --js-muted: var(--openidea-fg-muted, #8b949e);
+    --js-border: var(--openidea-border, rgba(128, 128, 128, 0.25));
+    --js-hover: var(--openidea-bg-hover, rgba(128, 128, 128, 0.14));
+    --js-elevated: var(--openidea-bg-elevated, rgba(128, 128, 128, 0.08));
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    font-family: var(--openidea-font-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: 12px;
+    color: var(--openidea-fg, #d4d4d4);
+    background: var(--openidea-bg, transparent);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .header {
+    border-bottom: 1px solid var(--js-border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .server-row {
+    padding: 9px 10px;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .server-row .icon-btn {
+    font-size: 12.5px;
+    padding: 4px 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .settings-glyph {
+    font-size: 15px;
+    line-height: 1;
+  }
+  .cred-icon {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+  .cred-icon.authed {
+    color: var(--js-unstable);
+  }
+  .refresh-select {
+    margin-left: auto;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--openidea-fg);
+    background: var(--openidea-bg-input, rgba(128, 128, 128, 0.1));
+    border: 1px solid var(--js-border);
+    border-radius: 4px;
+    padding: 4px 2px 4px 6px;
+    width: 78px;
+    outline: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .refresh-select:focus {
+    border-color: var(--openidea-focus-ring, var(--js-building));
+  }
+  .main-tabs {
+    display: flex;
+    padding: 0 8px;
+    gap: 2px;
+    border-top: 1px solid color-mix(in srgb, var(--js-border) 60%, transparent);
+    background: color-mix(in srgb, var(--js-elevated) 50%, transparent);
+  }
+  .main-tab {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 8px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--js-muted);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .main-tab:hover {
+    color: var(--openidea-fg);
+    background: var(--js-hover);
+  }
+  .main-tab[aria-selected="true"] {
+    color: var(--openidea-fg);
+    border-bottom-color: var(--openidea-accent, #3574f0);
+    font-weight: 600;
+  }
+  .tab-badge {
+    font-size: 10px;
+    padding: 0 5px;
+    min-width: 16px;
+    text-align: center;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--js-muted) 22%, transparent);
+    color: var(--openidea-fg);
+  }
+  .tab-badge.active {
+    background: color-mix(in srgb, var(--js-building) 28%, transparent);
+    color: var(--js-building);
+  }
+
+  .sub-toolbar {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--js-border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .sub-toolbar[hidden] {
+    display: none;
+  }
+  .view-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .view-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    border: 1px solid var(--js-border);
+    background: transparent;
+    color: var(--js-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .view-tab:hover {
+    color: var(--openidea-fg);
+    background: var(--js-hover);
+  }
+  .view-tab[aria-selected="true"] {
+    background: var(--openidea-accent, #3574f0);
+    border-color: transparent;
+    color: var(--openidea-fg-on-accent, #ffffff);
+    font-weight: 500;
+  }
+  .controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  input[type="text"] {
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--openidea-fg);
+    background: var(--openidea-bg-input, rgba(128, 128, 128, 0.1));
+    border: 1px solid var(--js-border);
+    border-radius: 4px;
+    padding: 4px 6px;
+    outline: none;
+    min-width: 0;
+  }
+  input[type="text"]:focus {
+    border-color: var(--openidea-focus-ring, var(--js-building));
+  }
+  input.search {
+    flex: 1;
+  }
+  button {
+    font-family: inherit;
+    font-size: 11px;
+    color: var(--openidea-fg);
+    background: transparent;
+    border: 1px solid var(--js-border);
+    border-radius: 4px;
+    padding: 3px 7px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover {
+    background: var(--js-hover);
+  }
+  button.primary {
+    background: var(--openidea-accent, #3574f0);
+    border-color: transparent;
+    color: var(--openidea-fg-on-accent, #ffffff);
+  }
+  button.primary:hover {
+    opacity: 0.9;
+  }
+  button.icon-btn {
+    padding: 2px 5px;
+    border-color: transparent;
+    color: var(--js-muted);
+  }
+  button.icon-btn:hover {
+    color: var(--openidea-fg);
+    background: var(--js-hover);
+  }
+  button.toggle-btn[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--openidea-accent, #3574f0) 20%, transparent);
+    border-color: color-mix(in srgb, var(--openidea-accent, #3574f0) 55%, transparent);
+    color: var(--openidea-fg);
+  }
+  .spinning {
+    display: inline-block;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    border: 1px solid var(--js-border);
+    color: var(--js-muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  .pill[aria-pressed="true"] {
+    color: var(--openidea-fg-on-accent, #ffffff);
+    background: var(--openidea-accent, #3574f0);
+    border-color: transparent;
+  }
+
+  .banner {
+    margin: 8px;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--js-failed);
+    background: color-mix(in srgb, var(--js-failed) 12%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .banner[hidden] {
+    display: none;
+  }
+  .banner-msg {
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  .banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+  .empty {
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--js-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .empty-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--openidea-fg);
+  }
+  .empty-desc {
+    max-width: 260px;
+    line-height: 1.5;
+  }
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  /* Status lights */
+  .lamp {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .lamp.sm {
+    width: 7px;
+    height: 7px;
+  }
+  .lamp.success {
+    background: var(--js-success);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--js-success) 75%, transparent);
+  }
+  .lamp.failed {
+    background: var(--js-failed);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--js-failed) 75%, transparent);
+  }
+  .lamp.unstable {
+    background: var(--js-unstable);
+    box-shadow: 0 0 5px color-mix(in srgb, var(--js-unstable) 65%, transparent);
+  }
+  .lamp.building {
+    background: var(--js-building);
+    box-shadow: 0 0 7px color-mix(in srgb, var(--js-building) 85%, transparent);
+    animation: lamp-pulse 1.15s ease-in-out infinite;
+  }
+  .lamp.stuck {
+    background: var(--js-failed);
+    box-shadow: 0 0 7px color-mix(in srgb, var(--js-failed) 85%, transparent);
+    animation: lamp-pulse 0.8s ease-in-out infinite;
+  }
+  .lamp.aborted,
+  .lamp.disabled,
+  .lamp.not-built,
+  .lamp.unknown,
+  .lamp.idle {
+    background: var(--js-muted);
+    opacity: 0.55;
+  }
+  @keyframes lamp-pulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.38;
+      transform: scale(0.78);
+    }
+  }
+
+  /* Grouped view sections */
+  .group {
+    margin-bottom: 4px;
+  }
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    background: color-mix(in srgb, var(--js-elevated) 90%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--js-border) 55%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--js-border) 55%, transparent);
+    cursor: pointer;
+    user-select: none;
+  }
+  .group-header:hover {
+    background: var(--js-hover);
+  }
+  .group-chevron {
+    font-size: 10px;
+    color: var(--js-muted);
+    width: 10px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .group-title {
+    font-weight: 600;
+    font-size: 11.5px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .group-stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    color: var(--js-muted);
+    flex-shrink: 0;
+  }
+  .mini-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  /* Job rows */
+  .job {
+    border-bottom: 1px solid color-mix(in srgb, var(--js-border) 45%, transparent);
+  }
+  .job-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    cursor: pointer;
+  }
+  .job-row:hover {
+    background: var(--js-hover);
+  }
+  .job-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .job-name-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .job-name {
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .job-meta {
+    font-size: 11px;
+    color: var(--js-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 10px;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--js-building) 20%, transparent);
+    color: var(--openidea-fg);
+    flex-shrink: 0;
+  }
+  .tag.building {
+    background: color-mix(in srgb, var(--js-building) 24%, transparent);
+    color: var(--js-building);
+  }
+  .tag.warn {
+    background: color-mix(in srgb, var(--js-unstable) 24%, transparent);
+    color: var(--js-unstable);
+  }
+  .tag.danger {
+    background: color-mix(in srgb, var(--js-failed) 24%, transparent);
+    color: var(--js-failed);
+  }
+  .job-actions {
+    display: flex;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .builds {
+    padding: 4px 8px 8px 26px;
+    background: color-mix(in srgb, var(--js-elevated) 60%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .build-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .build-item:hover {
+    background: var(--js-hover);
+  }
+  .build-num {
+    font-family: var(--openidea-font-mono, ui-monospace, monospace);
+    font-weight: 600;
+    min-width: 34px;
+  }
+  .build-time {
+    color: var(--js-muted);
+    margin-left: auto;
+  }
+
+  /* Build Executor Status tab */
+  .exec-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 8px;
+    border-bottom: 1px solid var(--js-border);
+  }
+  .summary-card {
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--js-border);
+    background: color-mix(in srgb, var(--js-elevated) 70%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .summary-val {
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--openidea-font-mono, ui-monospace, monospace);
+  }
+  .summary-val.busy { color: var(--js-building); }
+  .summary-val.online { color: var(--js-success); }
+  .summary-val.queued { color: var(--js-unstable); }
+  .summary-label {
+    font-size: 10.5px;
+    color: var(--js-muted);
+  }
+
+  .section-title {
+    padding: 6px 8px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--js-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .queue-card {
+    margin: 0 8px 6px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: 1px solid color-mix(in srgb, var(--js-unstable) 45%, var(--js-border));
+    background: color-mix(in srgb, var(--js-unstable) 8%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .queue-card:hover {
+    background: color-mix(in srgb, var(--js-unstable) 15%, transparent);
+  }
+  .queue-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .queue-name {
+    font-weight: 500;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .queue-why {
+    font-size: 11px;
+    color: var(--js-muted);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .queue-empty {
+    padding: 4px 10px 8px;
+    font-size: 11px;
+    color: var(--js-muted);
+  }
+
+  .node-card {
+    margin: 0 8px 8px;
+    border: 1px solid var(--js-border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .node-header {
+    padding: 6px 8px;
+    background: color-mix(in srgb, var(--js-elevated) 90%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--js-border) 60%, transparent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .node-name {
+    font-weight: 600;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .node-load {
+    font-size: 11px;
+    color: var(--js-muted);
+    font-family: var(--openidea-font-mono, ui-monospace, monospace);
+  }
+  .node-offline-reason {
+    padding: 5px 8px;
+    font-size: 11px;
+    color: var(--js-failed);
+    background: color-mix(in srgb, var(--js-failed) 8%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--js-border) 50%, transparent);
+  }
+  .exec-row {
+    padding: 6px 8px;
+    border-bottom: 1px solid color-mix(in srgb, var(--js-border) 40%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .exec-row:last-child {
+    border-bottom: none;
+  }
+  .exec-row.clickable {
+    cursor: pointer;
+  }
+  .exec-row.clickable:hover {
+    background: var(--js-hover);
+  }
+  .exec-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .exec-num {
+    font-family: var(--openidea-font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    color: var(--js-muted);
+    flex-shrink: 0;
+  }
+  .exec-task {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .exec-idle-text {
+    color: var(--js-muted);
+    font-weight: 400;
+  }
+  .exec-pct {
+    font-family: var(--openidea-font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    color: var(--js-building);
+    flex-shrink: 0;
+  }
+  .progress-track {
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--js-muted) 22%, transparent);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--js-building);
+    transition: width 0.3s ease;
+  }
+  .progress-fill.stuck {
+    background: var(--js-failed);
+  }
+  .progress-fill.indeterminate {
+    width: 40%;
+    animation: indeterminate 1.4s ease-in-out infinite;
+  }
+  @keyframes indeterminate {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
+  }
+  .exec-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--js-muted);
+  }
+
+  .footer {
+    padding: 4px 8px;
+    border-top: 1px solid var(--js-border);
+    font-size: 11px;
+    color: var(--js-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .footer-left {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .footer-right {
+    flex-shrink: 0;
+  }
+
+  /* Deploy confirmation & parameter modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.52);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    z-index: 50;
+  }
+  .modal-backdrop[hidden] {
+    display: none;
+  }
+  .modal {
+    width: 100%;
+    max-width: 340px;
+    max-height: 85vh;
+    background: var(--openidea-bg-elevated, #252526);
+    color: var(--openidea-fg, #d4d4d4);
+    border: 1px solid var(--js-border);
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--js-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .modal-title {
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .modal-body {
+    padding: 10px 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-job {
+    font-family: var(--openidea-font-mono, ui-monospace, monospace);
+    font-size: 11.5px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--js-building) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--js-building) 35%, transparent);
+    word-break: break-all;
+  }
+  .modal-confirm-note {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--openidea-fg);
+  }
+  .param-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .param-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--openidea-fg);
+  }
+  .param-desc {
+    font-size: 10.5px;
+    color: var(--js-muted);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .param-input,
+  .param-select,
+  .param-textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--openidea-fg);
+    background: var(--openidea-bg-input, rgba(128, 128, 128, 0.12));
+    border: 1px solid var(--js-border);
+    border-radius: 4px;
+    padding: 5px 7px;
+    outline: none;
+  }
+  .param-input:focus,
+  .param-select:focus,
+  .param-textarea:focus {
+    border-color: var(--openidea-focus-ring, var(--js-building));
+  }
+  .param-textarea {
+    resize: vertical;
+    min-height: 58px;
+  }
+  .param-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .modal-footer {
+    padding: 8px 12px;
+    border-top: 1px solid var(--js-border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .modal-footer button {
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+</style>
+
+<div class="header">
+  <div class="server-row">
+    <button class="icon-btn" id="settingsBtn" title="Open Settings">
+      <span class="settings-glyph" aria-hidden="true">⚙</span>
+      <span id="settingsBtnText"></span>
+    </button>
+    <button class="icon-btn" id="credBtn" title="Configure Credentials"></button>
+    <select id="refreshSelect" class="refresh-select" title="Auto-refresh interval"></select>
+    <button class="icon-btn" id="refreshBtn" title="Refresh"><span id="refreshIcon">↻</span></button>
+  </div>
+  <div class="main-tabs" role="tablist">
+    <button class="main-tab" id="tabJobs" data-tab="jobs" role="tab" aria-selected="true"></button>
+    <button class="main-tab" id="tabExecutors" data-tab="executors" role="tab" aria-selected="false"></button>
+  </div>
+</div>
+
+<div class="sub-toolbar" id="jobsToolbar">
+  <div class="view-tabs" id="viewTabs" hidden></div>
+  <div class="controls">
+    <input id="search" class="search" type="text" autocomplete="off" spellcheck="false" />
+    <button id="groupToggleBtn" class="toggle-btn" hidden></button>
+  </div>
+  <div class="pills" id="pills"></div>
+</div>
+
+<div class="banner" id="errorBanner" hidden>
+  <div class="banner-msg" id="errorMsg"></div>
+  <div class="banner-actions">
+    <button id="retryBtn"></button>
+    <button id="bannerCredBtn"></button>
+    <button id="bannerSettingsBtn"></button>
+  </div>
+</div>
+
+<div class="content" id="content"></div>
+
+<div class="footer">
+  <span class="footer-left" id="footerStatus"></span>
+  <span class="footer-right" id="footerUpdated"></span>
+</div>
+
+<div class="modal-backdrop" id="deployModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deployModalTitle">
+    <div class="modal-header">
+      <span class="modal-title" id="deployModalTitle"></span>
+      <button class="icon-btn" id="deployModalClose" type="button">✕</button>
+    </div>
+    <form id="deployForm">
+      <div class="modal-body" id="deployModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" id="deployCancelBtn"></button>
+        <button type="submit" class="primary" id="deployConfirmBtn"></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const START = "__START__";
+    const initial = typeof START === "object" && START ? START : {};
+    const isZh = String(initial.locale || "").toLowerCase().startsWith("zh");
+
+    const REFRESH_OPTIONS = [
+      { value: 0, zh: "不刷新", en: "Off" },
+      { value: 5, zh: "每 5 秒", en: "5s" },
+      { value: 10, zh: "每 10 秒", en: "10s" },
+      { value: 30, zh: "每 30 秒", en: "30s" },
+      { value: 60, zh: "每分钟", en: "1m" },
+      { value: 1800, zh: "每半小时", en: "30m" },
+      { value: 3600, zh: "每一小时", en: "1h" },
+    ];
+
+    const T = isZh
+      ? {
+          tabJobs: "项目状态",
+          tabExecutors: "构建执行状态",
+          searchPlaceholder: "搜索项目名称...",
+          allViews: "全部",
+          otherGroup: "其他项目",
+          groupByView: "按标签分组",
+          all: "全部",
+          building: "正在部署",
+          failed: "失败",
+          unstable: "不稳定",
+          success: "成功",
+          aborted: "已中止",
+          disabled: "已禁用",
+          notBuilt: "未构建",
+          unknown: "未知",
+          unconfiguredTitle: "尚未配置 Jenkins 服务器",
+          unconfiguredDesc: "配置 Jenkins 服务器地址与凭证（用户名 + API Token）后，即可远程连接查看项目状态与构建执行状态。",
+          configureServer: "配置服务器地址",
+          configureCreds: "配置凭证",
+          credsSet: "已认证",
+          credsUnset: "匿名",
+          settingsShort: "设置",
+          openSettings: "打开设置",
+          retry: "重试",
+          noJobs: "当前标签下没有匹配的项目。",
+          loading: "正在刷新 Jenkins 状态...",
+          loadingExecutors: "正在拉取构建执行状态...",
+          loadingBuilds: "正在加载近期构建...",
+          noBuilds: "暂无构建记录",
+          inQueue: "排队中",
+          trigger: "触发构建",
+          openBrowser: "在浏览器打开",
+          updatedAt: "更新于",
+          jobsCount: (n) => `共 ${n} 个项目`,
+          viewScope: (v) => (v ? `标签: ${v}` : "全部项目"),
+          statusConnected: "已连接",
+          statusConnecting: "连接中",
+          statusFailed: "连接异常",
+          statusUnconfigured: "未配置",
+          refreshTitle: "定时自动刷新当前活跃列表",
+          execRunning: "执行中",
+          execNodes: "在线节点",
+          execQueued: "构建队列",
+          queueTitle: "构建队列",
+          queueEmpty: "当前没有排队等待的任务",
+          nodesTitle: "构建执行器",
+          noNodes: "未获取到任何构建节点。",
+          idle: "空闲",
+          offline: "离线",
+          stuck: "可能卡住",
+          blocked: "阻塞",
+          flyweight: "Flyweight",
+          elapsed: "已耗时",
+          est: "预计",
+          waiting: "已等待",
+          deployTitle: "部署确认",
+          deployParamsTitle: "填写部署参数",
+          deployConfirmMsg: (job) => `确认立即部署项目「${job}」吗？`,
+          deployParamsConfirmMsg: "请核对以上部署参数，确认无误后点击「确认部署」。",
+          cancel: "取消",
+          confirmDeploy: "确认部署",
+          deploying: "正在提交...",
+          loadingParams: "正在读取部署参数...",
+        }
+      : {
+          tabJobs: "Projects",
+          tabExecutors: "Build Executors",
+          searchPlaceholder: "Filter jobs...",
+          allViews: "All",
+          otherGroup: "Other",
+          groupByView: "Group",
+          all: "All",
+          building: "Deploying",
+          failed: "Failed",
+          unstable: "Unstable",
+          success: "Success",
+          aborted: "Aborted",
+          disabled: "Disabled",
+          notBuilt: "Not Built",
+          unknown: "Unknown",
+          unconfiguredTitle: "Jenkins Server Not Configured",
+          unconfiguredDesc: "Configure your Jenkins Server URL and credentials (username + API token) to monitor projects and build executors.",
+          configureServer: "Configure Server URL",
+          configureCreds: "Configure Credentials",
+          credsSet: "Auth",
+          credsUnset: "Anon",
+          settingsShort: "Settings",
+          openSettings: "Open Settings",
+          retry: "Retry",
+          noJobs: "No matching jobs in this view.",
+          loading: "Refreshing Jenkins status...",
+          loadingExecutors: "Loading build executor status...",
+          loadingBuilds: "Loading recent builds...",
+          noBuilds: "No builds yet",
+          inQueue: "Queued",
+          trigger: "Trigger build",
+          openBrowser: "Open in browser",
+          updatedAt: "Updated",
+          jobsCount: (n) => `${n} job${n === 1 ? "" : "s"}`,
+          viewScope: (v) => (v ? `Tag: ${v}` : "All jobs"),
+          statusConnected: "Connected",
+          statusConnecting: "Connecting",
+          statusFailed: "Disconnected",
+          statusUnconfigured: "Not configured",
+          refreshTitle: "Auto-refresh interval for active view",
+          execRunning: "Running",
+          execNodes: "Online Nodes",
+          execQueued: "Queued",
+          queueTitle: "Build Queue",
+          queueEmpty: "No builds in queue",
+          nodesTitle: "Build Executors",
+          noNodes: "No Jenkins nodes found.",
+          idle: "Idle",
+          offline: "Offline",
+          stuck: "Likely stuck",
+          blocked: "Blocked",
+          flyweight: "Flyweight",
+          elapsed: "Elapsed",
+          est: "Est.",
+          waiting: "Waiting",
+          deployTitle: "Confirm Deploy",
+          deployParamsTitle: "Build Parameters",
+          deployConfirmMsg: (job) => `Trigger build for "${job}" now?`,
+          deployParamsConfirmMsg: "Review the parameters above before confirming deployment.",
+          cancel: "Cancel",
+          confirmDeploy: "Confirm Deploy",
+          deploying: "Submitting...",
+          loadingParams: "Loading build parameters...",
+        };
+
+    const $ = (id) => document.getElementById(id);
+    const credBtn = $("credBtn");
+    const refreshSelectEl = $("refreshSelect");
+    const refreshBtn = $("refreshBtn");
+    const refreshIconEl = $("refreshIcon");
+    const settingsBtn = $("settingsBtn");
+    const settingsBtnTextEl = $("settingsBtnText");
+    const tabJobsEl = $("tabJobs");
+    const tabExecutorsEl = $("tabExecutors");
+    const jobsToolbarEl = $("jobsToolbar");
+    const viewTabsEl = $("viewTabs");
+    const searchEl = $("search");
+    const groupToggleBtn = $("groupToggleBtn");
+    const pillsEl = $("pills");
+    const errorBanner = $("errorBanner");
+    const errorMsgEl = $("errorMsg");
+    const contentEl = $("content");
+    const footerStatusEl = $("footerStatus");
+    const footerUpdatedEl = $("footerUpdated");
+    const deployModalEl = $("deployModal");
+    const deployModalTitleEl = $("deployModalTitle");
+    const deployModalBodyEl = $("deployModalBody");
+    const deployFormEl = $("deployForm");
+    const deployCancelBtn = $("deployCancelBtn");
+    const deployConfirmBtn = $("deployConfirmBtn");
+    const deployModalCloseBtn = $("deployModalClose");
+
+    searchEl.placeholder = T.searchPlaceholder;
+    refreshSelectEl.title = T.refreshTitle;
+    settingsBtn.title = T.openSettings;
+    settingsBtnTextEl.textContent = T.settingsShort;
+    groupToggleBtn.textContent = T.groupByView;
+    $("retryBtn").textContent = T.retry;
+    $("bannerCredBtn").textContent = T.configureCreds;
+    $("bannerSettingsBtn").textContent = T.openSettings;
+    deployCancelBtn.textContent = T.cancel;
+    deployConfirmBtn.textContent = T.confirmDeploy;
+
+    let config = {
+      serverUrl: initial.serverUrl || "",
+      selectedView: initial.selectedView || "",
+      activeTab: initial.activeTab === "executors" ? "executors" : "jobs",
+      hasCredentials: !!initial.hasCredentials,
+      refreshIntervalSeconds: Number(initial.refreshIntervalSeconds ?? 30),
+    };
+    let board = null;
+    let cachedViews = [];
+    let executorsData = null;
+    let filterStatus = "all";
+    let searchQuery = "";
+    let groupByView = true;
+    let collapsedGroups = new Set();
+    let expandedJob = null;
+    let buildsCache = new Map();
+    let loading = false;
+    let refreshTimer = null;
+    let pendingDeploy = null;
+
+    const escape = (s) =>
+      String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    function send(payload) {
+      openidea.postMessage(JSON.stringify(payload));
+    }
+
+    function setLoading(flag) {
+      loading = flag;
+      refreshIconEl.classList.toggle("spinning", flag);
+    }
+
+    function statusLabel(status) {
+      switch (status) {
+        case "building": return T.building;
+        case "success": return T.success;
+        case "failed": return T.failed;
+        case "unstable": return T.unstable;
+        case "aborted": return T.aborted;
+        case "disabled": return T.disabled;
+        case "not-built": return T.notBuilt;
+        default: return T.unknown;
+      }
+    }
+
+    function formatDuration(ms) {
+      if (!ms || ms < 0) return "";
+      const sec = Math.floor(ms / 1000);
+      if (sec < 60) return `${sec}s`;
+      const min = Math.floor(sec / 60);
+      const rem = sec % 60;
+      if (min < 60) return `${min}m ${rem}s`;
+      const hr = Math.floor(min / 60);
+      return `${hr}h ${min % 60}m`;
+    }
+
+    function formatRelative(ts) {
+      if (!ts) return "";
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return isZh ? "刚刚" : "just now";
+      const min = Math.floor(diffSec / 60);
+      if (min < 60) return isZh ? `${min}分钟前` : `${min}m ago`;
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return isZh ? `${hr}小时前` : `${hr}h ago`;
+      const day = Math.floor(hr / 24);
+      return isZh ? `${day}天前` : `${day}d ago`;
+    }
+
+    function buildDotClass(b) {
+      if (b.building) return "building";
+      switch ((b.result || "").toUpperCase()) {
+        case "SUCCESS": return "success";
+        case "FAILURE": return "failed";
+        case "UNSTABLE": return "unstable";
+        case "ABORTED": return "aborted";
+        default: return "unknown";
+      }
+    }
+
+    function isDefaultAllView(v) {
+      const lower = String(v.name || "").trim().toLowerCase();
+      if (lower === "all" || lower === "全部") return true;
+      const base = (config.serverUrl || "").replace(/\/+$/, "");
+      const vUrl = String(v.url || "").replace(/\/+$/, "");
+      return base && vUrl === base;
+    }
+
+    function getCustomViews() {
+      return cachedViews.filter((v) => !isDefaultAllView(v));
+    }
+
+    function populateRefreshSelect() {
+      const current = Number(config.refreshIntervalSeconds || 0);
+      const hasExact = REFRESH_OPTIONS.some((o) => o.value === current);
+      const opts = REFRESH_OPTIONS.map((o) => {
+        const sel = o.value === current ? " selected" : "";
+        return `<option value="${o.value}"${sel}>${escape(isZh ? o.zh : o.en)}</option>`;
+      });
+      if (!hasExact && current > 0) {
+        opts.push(`<option value="${current}" selected>${current}s</option>`);
+      }
+      refreshSelectEl.innerHTML = opts.join("");
+    }
+
+    function updateHeader() {
+      settingsBtn.title = config.serverUrl ? `${T.openSettings} (${config.serverUrl})` : T.openSettings;
+      const keySvg = config.hasCredentials
+        ? `<svg class="cred-icon authed" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="5.5" cy="10.5" r="2.7" stroke="currentColor" stroke-width="1.4"/><path d="M7.6 8.4L13.5 2.5M11.3 4.7l1.7 1.7M9.6 6.4l1.3 1.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`
+        : `<svg class="cred-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7.5" width="10" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7.5V5.3a2.5 2.5 0 0 1 4.6-1.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+      credBtn.innerHTML = `${keySvg}<span>${escape(config.hasCredentials ? T.credsSet : T.credsUnset)}</span>`;
+      populateRefreshSelect();
+
+      const jobCount = board ? board.counts.total : 0;
+      const busyCount = executorsData ? executorsData.summary.busyExecutors : 0;
+      const queueCount = executorsData ? executorsData.summary.queuedItems : 0;
+      const execBadgeText = executorsData
+        ? queueCount > 0
+          ? `${busyCount}+${queueCount}`
+          : `${busyCount}/${executorsData.summary.totalExecutors}`
+        : "";
+
+      tabJobsEl.setAttribute("aria-selected", String(config.activeTab === "jobs"));
+      tabJobsEl.innerHTML = `${escape(T.tabJobs)}${board ? `<span class="tab-badge">${jobCount}</span>` : ""}`;
+
+      tabExecutorsEl.setAttribute("aria-selected", String(config.activeTab === "executors"));
+      tabExecutorsEl.innerHTML = `${busyCount > 0 ? '<span class="lamp sm building"></span>' : ""}${escape(T.tabExecutors)}${execBadgeText ? `<span class="tab-badge${busyCount > 0 ? " active" : ""}">${escape(execBadgeText)}</span>` : ""}`;
+
+      jobsToolbarEl.hidden = config.activeTab !== "jobs" || !config.serverUrl;
+
+      const customViews = getCustomViews();
+      if (customViews.length > 0) {
+        viewTabsEl.hidden = false;
+        const tabs = [
+          `<button class="view-tab" data-view="" aria-selected="${config.selectedView === ""}">${escape(T.allViews)}</button>`,
+        ].concat(
+          customViews.map(
+            (v) =>
+              `<button class="view-tab" data-view="${escape(v.name)}" aria-selected="${config.selectedView === v.name}">${escape(v.name)}</button>`,
+          ),
+        );
+        viewTabsEl.innerHTML = tabs.join("");
+      } else {
+        viewTabsEl.hidden = true;
+      }
+
+      const canGroup = config.selectedView === "" && customViews.some((v) => (v.jobNames || []).length > 0);
+      groupToggleBtn.hidden = !canGroup;
+      groupToggleBtn.setAttribute("aria-pressed", String(groupByView));
+
+      const c = (board && board.counts) || { total: 0, building: 0, failed: 0, unstable: 0, success: 0 };
+      const items = [
+        { id: "all", label: T.all, count: c.total, dot: null },
+        { id: "building", label: T.building, count: c.building, dot: "building" },
+        { id: "failed", label: T.failed, count: c.failed, dot: "failed" },
+        { id: "unstable", label: T.unstable, count: c.unstable, dot: "unstable" },
+        { id: "success", label: T.success, count: c.success, dot: "success" },
+      ];
+      pillsEl.innerHTML = items
+        .map((p) => {
+          const dot = p.dot ? `<span class="lamp sm ${p.dot}"></span>` : "";
+          return `<button class="pill" data-filter="${p.id}" aria-pressed="${filterStatus === p.id}">${dot}${escape(p.label)} (${p.count})</button>`;
+        })
+        .join("");
+    }
+
+    function renderJobCard(j) {
+      const lb = j.lastBuild;
+      const buildTag = lb ? `#${lb.number}` : "—";
+      const rel = lb ? formatRelative(lb.timestamp) : "";
+      const dur = lb && !lb.building ? formatDuration(lb.duration) : "";
+      const health = j.healthScore != null ? `${j.healthScore}%` : "";
+      const deployTag = j.status === "building" ? `<span class="tag building">${escape(T.building)}</span>` : "";
+      const queueTag = j.inQueue ? `<span class="tag warn">${escape(T.inQueue)}</span>` : "";
+      const isOpen = expandedJob === j.name;
+
+      let drawer = "";
+      if (isOpen) {
+        const cached = buildsCache.get(j.name);
+        if (!cached) {
+          drawer = `<div class="builds"><span class="build-time">${escape(T.loadingBuilds)}</span></div>`;
+        } else if (cached.error) {
+          drawer = `<div class="builds"><span class="build-time">${escape(cached.error)}</span></div>`;
+        } else if (!cached.items.length) {
+          drawer = `<div class="builds"><span class="build-time">${escape(T.noBuilds)}</span></div>`;
+        } else {
+          drawer = `<div class="builds">${cached.items
+            .map(
+              (b) => `
+              <div class="build-item" data-open-url="${escape(b.url)}">
+                <span class="lamp sm ${buildDotClass(b)}"></span>
+                <span class="build-num">#${b.number}</span>
+                <span>${escape(b.building ? T.building : b.result || "")}</span>
+                <span class="build-time">${escape(formatDuration(b.duration))} ${escape(formatRelative(b.timestamp))}</span>
+              </div>`,
+            )
+            .join("")}</div>`;
+        }
+      }
+
+      return `
+        <div class="job">
+          <div class="job-row" data-toggle-job="${escape(j.name)}">
+            <span class="lamp ${escape(j.status)}" title="${escape(statusLabel(j.status))}"></span>
+            <div class="job-main">
+              <div class="job-name-line">
+                <span class="job-name" title="${escape(j.name)}">${escape(j.name)}</span>
+                ${deployTag}
+                ${queueTag}
+              </div>
+              <div class="job-meta">
+                <span>${escape(buildTag)}</span>
+                ${rel ? `<span>${escape(rel)}</span>` : ""}
+                ${dur ? `<span>${escape(dur)}</span>` : ""}
+                ${health ? `<span title="${escape(j.healthDescription || "")}">♥ ${escape(health)}</span>` : ""}
+              </div>
+            </div>
+            <div class="job-actions">
+              ${j.buildable ? `<button class="icon-btn" data-trigger-job="${escape(j.name)}" title="${escape(T.trigger)}">▶</button>` : ""}
+              <button class="icon-btn" data-open-url="${escape(j.url)}" title="${escape(T.openBrowser)}">↗</button>
+            </div>
+          </div>
+          ${drawer}
+        </div>`;
+    }
+
+    function renderGroupStats(jobs) {
+      let building = 0;
+      let failed = 0;
+      let success = 0;
+      for (const j of jobs) {
+        if (j.status === "building") building++;
+        else if (j.status === "failed") failed++;
+        else if (j.status === "success") success++;
+      }
+      const parts = [];
+      if (building) parts.push(`<span class="mini-stat"><span class="lamp sm building"></span>${building}</span>`);
+      if (failed) parts.push(`<span class="mini-stat"><span class="lamp sm failed"></span>${failed}</span>`);
+      if (success) parts.push(`<span class="mini-stat"><span class="lamp sm success"></span>${success}</span>`);
+      parts.push(`<span>${jobs.length}</span>`);
+      return parts.join("");
+    }
+
+    function renderJobsTab() {
+      if (loading && !board) {
+        contentEl.innerHTML = `<div class="empty">${escape(T.loading)}</div>`;
+        return;
+      }
+
+      const jobs = ((board && board.jobs) || []).filter((j) => {
+        if (filterStatus !== "all" && j.status !== filterStatus) return false;
+        if (searchQuery && !j.name.toLowerCase().includes(searchQuery)) return false;
+        return true;
+      });
+
+      footerStatusEl.textContent = `${T.viewScope(config.selectedView)} · ${T.jobsCount(jobs.length)}`;
+
+      if (!jobs.length) {
+        contentEl.innerHTML = `<div class="empty">${escape(T.noJobs)}</div>`;
+        return;
+      }
+
+      const customViews = getCustomViews();
+      const shouldGroup =
+        config.selectedView === "" &&
+        groupByView &&
+        customViews.some((v) => (v.jobNames || []).length > 0);
+
+      if (!shouldGroup) {
+        contentEl.innerHTML = jobs.map(renderJobCard).join("");
+        return;
+      }
+
+      const jobMap = new Map(jobs.map((j) => [j.name, j]));
+      const assigned = new Set();
+      const groups = [];
+
+      for (const v of customViews) {
+        const groupJobs = [];
+        for (const name of v.jobNames || []) {
+          const item = jobMap.get(name);
+          if (item) {
+            groupJobs.push(item);
+            assigned.add(name);
+          }
+        }
+        if (groupJobs.length > 0) {
+          groups.push({ key: v.name, title: v.name, jobs: groupJobs });
+        }
+      }
+
+      const ungrouped = jobs.filter((j) => !assigned.has(j.name));
+      if (ungrouped.length > 0) {
+        groups.push({ key: "__other__", title: T.otherGroup, jobs: ungrouped });
+      }
+
+      contentEl.innerHTML = groups
+        .map((g) => {
+          const collapsed = collapsedGroups.has(g.key);
+          return `
+            <div class="group">
+              <div class="group-header" data-toggle-group="${escape(g.key)}">
+                <span class="group-chevron">${collapsed ? "▸" : "▾"}</span>
+                <span class="group-title">${escape(g.title)}</span>
+                <span class="group-stats">${renderGroupStats(g.jobs)}</span>
+              </div>
+              ${collapsed ? "" : g.jobs.map(renderJobCard).join("")}
+            </div>`;
+        })
+        .join("");
+    }
+
+    function renderExecutorsTab() {
+      if (loading && !executorsData) {
+        contentEl.innerHTML = `<div class="empty">${escape(T.loadingExecutors)}</div>`;
+        return;
+      }
+
+      if (!executorsData) {
+        contentEl.innerHTML = `<div class="empty">${escape(T.noNodes)}</div>`;
+        return;
+      }
+
+      const { nodes, queue, summary } = executorsData;
+      footerStatusEl.textContent = `${T.execRunning} ${summary.busyExecutors}/${summary.totalExecutors} · ${T.execQueued} ${summary.queuedItems}`;
+
+      const summaryHtml = `
+        <div class="exec-summary">
+          <div class="summary-card">
+            <span class="summary-val busy">${summary.busyExecutors}/${summary.totalExecutors}</span>
+            <span class="summary-label">${escape(T.execRunning)}</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-val online">${summary.onlineNodes}/${summary.totalNodes}</span>
+            <span class="summary-label">${escape(T.execNodes)}</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-val queued">${summary.queuedItems}</span>
+            <span class="summary-label">${escape(T.execQueued)}</span>
+          </div>
+        </div>`;
+
+      const queueHtml = `
+        <div class="section-title">
+          <span>${escape(T.queueTitle)} (${queue.length})</span>
+        </div>
+        ${
+          queue.length
+            ? queue
+                .map((q) => {
+                  const wait = q.inQueueSince ? formatDuration(Math.max(0, Date.now() - q.inQueueSince)) : "";
+                  const badges = [
+                    q.stuck ? `<span class="tag danger">${escape(T.stuck)}</span>` : "",
+                    q.blocked ? `<span class="tag warn">${escape(T.blocked)}</span>` : "",
+                  ].join("");
+                  return `
+                    <div class="queue-card" data-open-url="${escape(q.taskUrl)}">
+                      <div class="queue-top">
+                        <span class="lamp sm unstable"></span>
+                        <span class="queue-name" title="${escape(q.taskName)}">${escape(q.taskName)}</span>
+                        ${badges}
+                        ${wait ? `<span class="exec-num">${escape(T.waiting)} ${escape(wait)}</span>` : ""}
+                      </div>
+                      ${q.why ? `<div class="queue-why">${escape(q.why)}</div>` : ""}
+                    </div>`;
+                })
+                .join("")
+            : `<div class="queue-empty">${escape(T.queueEmpty)}</div>`
+        }`;
+
+      const nodesHtml = `
+        <div class="section-title">
+          <span>${escape(T.nodesTitle)} (${nodes.length})</span>
+        </div>
+        ${
+          nodes.length
+            ? nodes
+                .map((node) => {
+                  const nodeLamp = node.offline
+                    ? "failed"
+                    : node.busyExecutors > 0
+                      ? "building"
+                      : "success";
+                  const execRows = node.executors.length
+                    ? node.executors
+                        .map((ex, idx) => {
+                          const label = ex.oneOff ? T.flyweight : `#${ex.number + 1}`;
+                          if (ex.idle || !ex.currentExecutable) {
+                            return `
+                              <div class="exec-row">
+                                <div class="exec-top">
+                                  <span class="lamp sm idle"></span>
+                                  <span class="exec-num">${escape(label)}</span>
+                                  <span class="exec-task exec-idle-text">${escape(T.idle)}</span>
+                                </div>
+                              </div>`;
+                          }
+                          const cur = ex.currentExecutable;
+                          const lampCls = ex.likelyStuck ? "stuck" : "building";
+                          const knownPct = ex.progress >= 0 && ex.progress <= 100;
+                          const elapsedMs = cur.timestamp ? Math.max(0, Date.now() - cur.timestamp) : 0;
+                          const elapsedStr = formatDuration(elapsedMs);
+                          const estStr = cur.estimatedDuration && cur.estimatedDuration > 0 ? formatDuration(cur.estimatedDuration) : "";
+                          const progressBar = knownPct
+                            ? `<div class="progress-track"><div class="progress-fill${ex.likelyStuck ? " stuck" : ""}" style="width:${ex.progress}%"></div></div>`
+                            : `<div class="progress-track"><div class="progress-fill indeterminate${ex.likelyStuck ? " stuck" : ""}"></div></div>`;
+
+                          return `
+                            <div class="exec-row${cur.url ? " clickable" : ""}" ${cur.url ? `data-open-url="${escape(cur.url)}"` : ""}>
+                              <div class="exec-top">
+                                <span class="lamp sm ${lampCls}"></span>
+                                <span class="exec-num">${escape(label)}</span>
+                                <span class="exec-task" title="${escape(cur.fullDisplayName)}">${escape(cur.fullDisplayName)}</span>
+                                ${ex.likelyStuck ? `<span class="tag danger">${escape(T.stuck)}</span>` : ""}
+                                ${knownPct ? `<span class="exec-pct">${ex.progress}%</span>` : ""}
+                              </div>
+                              ${progressBar}
+                              <div class="exec-meta">
+                                <span>${elapsedStr ? `${escape(T.elapsed)} ${escape(elapsedStr)}` : ""}</span>
+                                <span>${estStr ? `${escape(T.est)} ${escape(estStr)}` : ""}</span>
+                              </div>
+                            </div>`;
+                        })
+                        .join("")
+                    : `<div class="queue-empty">${escape(T.idle)}</div>`;
+
+                  return `
+                    <div class="node-card">
+                      <div class="node-header">
+                        <span class="lamp sm ${nodeLamp}"></span>
+                        <span class="node-name" title="${escape(node.displayName)}">${escape(node.displayName)}</span>
+                        ${node.offline ? `<span class="tag danger">${escape(T.offline)}</span>` : ""}
+                        <span class="node-load">${node.busyExecutors}/${node.numExecutors}</span>
+                      </div>
+                      ${node.offline && node.offlineCauseReason ? `<div class="node-offline-reason">${escape(node.offlineCauseReason)}</div>` : ""}
+                      ${execRows}
+                    </div>`;
+                })
+                .join("")
+            : `<div class="empty">${escape(T.noNodes)}</div>`
+        }`;
+
+      contentEl.innerHTML = summaryHtml + queueHtml + nodesHtml;
+    }
+
+    function renderContent() {
+      if (!config.serverUrl) {
+        contentEl.innerHTML = `
+          <div class="empty">
+            <div class="empty-title">${escape(T.unconfiguredTitle)}</div>
+            <div class="empty-desc">${escape(T.unconfiguredDesc)}</div>
+            <div class="empty-actions">
+              <button class="primary" data-action="open_settings">${escape(T.configureServer)}</button>
+              <button data-action="configure_credentials">${escape(T.configureCreds)}</button>
+            </div>
+          </div>`;
+        footerStatusEl.textContent = "";
+        return;
+      }
+
+      if (config.activeTab === "executors") {
+        renderExecutorsTab();
+      } else {
+        renderJobsTab();
+      }
+    }
+
+    function requestRefresh() {
+      if (!config.serverUrl) return;
+      setLoading(true);
+      footerStatusEl.textContent = config.activeTab === "executors" ? T.loadingExecutors : T.loading;
+      if (config.activeTab === "executors") {
+        send({ op: "refresh", tab: "executors" });
+      } else {
+        send({
+          op: "refresh",
+          tab: "jobs",
+          view: config.selectedView,
+          needViews: cachedViews.length === 0,
+        });
+      }
+    }
+
+    function resetAutoRefresh() {
+      clearInterval(refreshTimer);
+      refreshTimer = null;
+      if (config.refreshIntervalSeconds > 0 && config.serverUrl) {
+        refreshTimer = setInterval(() => {
+          if (!document.hidden) requestRefresh();
+        }, config.refreshIntervalSeconds * 1000);
+      }
+    }
+
+    credBtn.addEventListener("click", () => send({ op: "configure_credentials" }));
+    refreshBtn.addEventListener("click", () => requestRefresh());
+    settingsBtn.addEventListener("click", () => send({ op: "open_settings" }));
+    $("retryBtn").addEventListener("click", () => requestRefresh());
+    $("bannerCredBtn").addEventListener("click", () => send({ op: "configure_credentials" }));
+    $("bannerSettingsBtn").addEventListener("click", () => send({ op: "open_settings" }));
+
+    refreshSelectEl.addEventListener("change", () => {
+      const secs = Number(refreshSelectEl.value || 0);
+      config.refreshIntervalSeconds = secs;
+      resetAutoRefresh();
+      send({ op: "set_refresh_interval", seconds: secs });
+    });
+
+    function switchTab(tab) {
+      if (config.activeTab === tab) return;
+      config.activeTab = tab;
+      errorBanner.hidden = true;
+      updateHeader();
+      renderContent();
+      setLoading(true);
+      send({
+        op: "select_tab",
+        tab,
+        view: config.selectedView,
+        needViews: tab === "jobs" && cachedViews.length === 0,
+      });
+    }
+
+    tabJobsEl.addEventListener("click", () => switchTab("jobs"));
+    tabExecutorsEl.addEventListener("click", () => switchTab("executors"));
+
+    viewTabsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".view-tab");
+      if (!btn) return;
+      const nextView = btn.dataset.view || "";
+      config.selectedView = nextView;
+      expandedJob = null;
+      updateHeader();
+      setLoading(true);
+      footerStatusEl.textContent = T.loading;
+      send({ op: "select_view", view: nextView });
+    });
+
+    searchEl.addEventListener("input", () => {
+      searchQuery = searchEl.value.trim().toLowerCase();
+      renderContent();
+    });
+
+    groupToggleBtn.addEventListener("click", () => {
+      groupByView = !groupByView;
+      updateHeader();
+      renderContent();
+    });
+
+    pillsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      filterStatus = btn.dataset.filter;
+      updateHeader();
+      renderContent();
+    });
+
+    contentEl.addEventListener("click", (e) => {
+      const actionBtn = e.target.closest("[data-action]");
+      if (actionBtn) {
+        send({ op: actionBtn.dataset.action });
+        return;
+      }
+      const groupHeader = e.target.closest("[data-toggle-group]");
+      if (groupHeader) {
+        const key = groupHeader.dataset.toggleGroup;
+        if (collapsedGroups.has(key)) collapsedGroups.delete(key);
+        else collapsedGroups.add(key);
+        renderContent();
+        return;
+      }
+      const triggerBtn = e.target.closest("[data-trigger-job]");
+      if (triggerBtn) {
+        e.stopPropagation();
+        footerStatusEl.textContent = T.loadingParams;
+        send({ op: "prepare_build", job: triggerBtn.dataset.triggerJob });
+        return;
+      }
+      const openBtn = e.target.closest("[data-open-url]");
+      if (openBtn) {
+        e.stopPropagation();
+        const url = openBtn.dataset.openUrl;
+        if (url) send({ op: "open_url", url });
+        return;
+      }
+      const row = e.target.closest("[data-toggle-job]");
+      if (row) {
+        const job = row.dataset.toggleJob;
+        if (expandedJob === job) {
+          expandedJob = null;
+        } else {
+          expandedJob = job;
+          buildsCache.delete(job);
+          send({ op: "job_builds", job });
+        }
+        renderContent();
+      }
+    });
+
+    function closeDeployModal() {
+      pendingDeploy = null;
+      deployModalEl.hidden = true;
+      deployConfirmBtn.disabled = false;
+      deployConfirmBtn.textContent = T.confirmDeploy;
+    }
+
+    function openDeployModal(job, params, confirmBeforeDeploy) {
+      pendingDeploy = { job, params: params || [] };
+      const hasParams = pendingDeploy.params.length > 0;
+      deployModalTitleEl.textContent = hasParams ? T.deployParamsTitle : T.deployTitle;
+      deployConfirmBtn.disabled = false;
+      deployConfirmBtn.textContent = T.confirmDeploy;
+
+      const parts = [`<div class="modal-job">${escape(job)}</div>`];
+      if (hasParams) {
+        for (let i = 0; i < pendingDeploy.params.length; i++) {
+          const p = pendingDeploy.params[i];
+          const fieldId = `param_${i}`;
+          const pType = String(p.paramType || "");
+          const descHtml = p.description ? `<div class="param-desc">${escape(p.description)}</div>` : "";
+          let control = "";
+          if ((p.choices && p.choices.length > 0) || pType.includes("Choice")) {
+            const opts = (p.choices || [])
+              .map((c) => `<option value="${escape(c)}"${c === p.defaultValue ? " selected" : ""}>${escape(c)}</option>`)
+              .join("");
+            control = `<select class="param-select" id="${fieldId}" data-param-idx="${i}">${opts}</select>`;
+          } else if (pType.includes("Boolean")) {
+            const checked = String(p.defaultValue || "").toLowerCase() === "true" ? " checked" : "";
+            control = `<label class="param-checkbox"><input type="checkbox" id="${fieldId}" data-param-idx="${i}"${checked} /><span>${escape(p.name)}</span></label>`;
+          } else if (pType.includes("Text")) {
+            control = `<textarea class="param-textarea" id="${fieldId}" data-param-idx="${i}">${escape(p.defaultValue || "")}</textarea>`;
+          } else if (pType.includes("Password")) {
+            control = `<input class="param-input" type="password" id="${fieldId}" data-param-idx="${i}" value="${escape(p.defaultValue || "")}" autocomplete="off" />`;
+          } else {
+            control = `<input class="param-input" type="text" id="${fieldId}" data-param-idx="${i}" value="${escape(p.defaultValue || "")}" autocomplete="off" />`;
+          }
+          parts.push(`
+            <div class="param-field">
+              ${pType.includes("Boolean") ? "" : `<label class="param-label" for="${fieldId}">${escape(p.name)}</label>`}
+              ${control}
+              ${descHtml}
+            </div>`);
+        }
+        if (confirmBeforeDeploy) {
+          parts.push(`<div class="modal-confirm-note">${escape(T.deployParamsConfirmMsg)}</div>`);
+        }
+      } else {
+        parts.push(`<div class="modal-confirm-note">${escape(T.deployConfirmMsg(job))}</div>`);
+      }
+
+      deployModalBodyEl.innerHTML = parts.join("");
+      deployModalEl.hidden = false;
+      const firstInput = deployModalBodyEl.querySelector("input, select, textarea");
+      if (firstInput) firstInput.focus();
+    }
+
+    deployCancelBtn.addEventListener("click", closeDeployModal);
+    deployModalCloseBtn.addEventListener("click", closeDeployModal);
+    deployModalEl.addEventListener("click", (e) => {
+      if (e.target === deployModalEl) closeDeployModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !deployModalEl.hidden) closeDeployModal();
+    });
+    deployFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!pendingDeploy) return;
+      deployConfirmBtn.disabled = true;
+      deployConfirmBtn.textContent = T.deploying;
+      if (pendingDeploy.params.length > 0) {
+        const parameters = pendingDeploy.params.map((p, i) => {
+          const el = deployModalBodyEl.querySelector(`[data-param-idx="${i}"]`);
+          let value = "";
+          if (el) {
+            value = el.type === "checkbox" ? String(!!el.checked) : String(el.value ?? "");
+          }
+          return { name: p.name, value };
+        });
+        send({ op: "trigger_build", job: pendingDeploy.job, parameters });
+      } else {
+        send({ op: "trigger_build", job: pendingDeploy.job });
+      }
+    });
+
+    openidea.onMessage((raw) => {
+      let msg;
+      try {
+        msg = JSON.parse(raw);
+      } catch {
+        return;
+      }
+      if (msg.config) {
+        const prevInterval = config.refreshIntervalSeconds;
+        const prevUrl = config.serverUrl;
+        config = { ...config, ...msg.config };
+        if (prevInterval !== config.refreshIntervalSeconds || prevUrl !== config.serverUrl) {
+          resetAutoRefresh();
+        }
+      }
+      if (msg.op === "config") {
+        updateHeader();
+      } else if (msg.op === "unconfigured") {
+        setLoading(false);
+        board = null;
+        executorsData = null;
+        cachedViews = [];
+        errorBanner.hidden = true;
+        updateHeader();
+        renderContent();
+      } else if (msg.op === "board") {
+        setLoading(false);
+        board = msg.board;
+        if (board && Array.isArray(board.views) && board.views.length > 0) {
+          cachedViews = board.views;
+        }
+        if (typeof msg.selectedView === "string") config.selectedView = msg.selectedView;
+        errorBanner.hidden = true;
+        updateHeader();
+        renderContent();
+        footerUpdatedEl.textContent = `${T.updatedAt} ${new Date().toLocaleTimeString()}`;
+      } else if (msg.op === "executors") {
+        setLoading(false);
+        executorsData = msg.executors;
+        errorBanner.hidden = true;
+        updateHeader();
+        renderContent();
+        footerUpdatedEl.textContent = `${T.updatedAt} ${new Date().toLocaleTimeString()}`;
+      } else if (msg.op === "deploy_dialog") {
+        setLoading(false);
+        openDeployModal(msg.job, msg.params || [], msg.confirmBeforeDeploy !== false);
+      } else if (msg.op === "triggered") {
+        closeDeployModal();
+      } else if (msg.op === "error") {
+        setLoading(false);
+        closeDeployModal();
+        errorBanner.hidden = false;
+        errorMsgEl.textContent = msg.message || "Unknown error";
+        updateHeader();
+        renderContent();
+      } else if (msg.op === "builds") {
+        buildsCache.set(msg.job, { items: msg.builds || [] });
+        if (expandedJob === msg.job) renderContent();
+      } else if (msg.op === "builds_error") {
+        buildsCache.set(msg.job, { error: msg.message || "Failed to load builds" });
+        if (expandedJob === msg.job) renderContent();
+      }
+    });
+
+    updateHeader();
+    renderContent();
+    resetAutoRefresh();
+    setLoading(!!config.serverUrl);
+    send({ op: "ready", tab: config.activeTab, view: config.selectedView });
+  })();
+</script>

@@ -1,0 +1,59 @@
+id = "muxi0930.jenkins-status"
+name = "Jenkins Status"
+version = "0.1.0"
+description = "Monitor Jenkins jobs grouped by views, live traffic-light statuses, configurable auto-refresh, and Build Executor Status directly in the OpenIDEA sidebar."
+authors = ["muxi0930"]
+license = "Apache-2.0"
+change-notes = "0.1.0 — initial release: sidebar Jenkins Status dashboard with live refresh, status filters, recent build history, build triggering, and keychain-backed Basic Auth."
+categories = ["tools"]
+icon = "icons/jenkins.svg"
+engines.openidea = "^1.19"
+wasm = "dist/plugin.wasm"
+activation = ["on-view:jenkins-status", "on-command:*"]
+
+[capabilities]
+required = ["storage"]
+# net:ask prompts once per HTTPS/localhost host; net:setting:serverUrl and
+# net.http:setting:serverUrl allow connecting to the configured Jenkins server
+# (including plain HTTP intranet servers) once approved in Settings.
+optional = ["net:ask", "net:setting:serverUrl", "net.http:setting:serverUrl", "secrets"]
+
+[[contributes.views]]
+id = "jenkins-status"
+title = "Jenkins Status"
+icon = "icons/jenkins.svg"
+location = "left"
+
+[[contributes.secrets]]
+name = "basic-auth"
+label = "Jenkins Basic Auth (Base64)"
+description = "Base64-encoded username:apiToken stored in the OS keychain. Use 'Jenkins Status: Configure Credentials' to set it automatically."
+
+[[contributes.commands]]
+id = "open-board"
+title = "Jenkins Status: Open Board"
+category = "Jenkins Status"
+
+[[contributes.commands]]
+id = "refresh"
+title = "Jenkins Status: Refresh"
+category = "Jenkins Status"
+
+[[contributes.commands]]
+id = "configure-server"
+title = "Jenkins Status: Configure Server URL"
+category = "Jenkins Status"
+
+[[contributes.commands]]
+id = "configure-credentials"
+title = "Jenkins Status: Configure Credentials"
+category = "Jenkins Status"
+
+[[contributes.commands]]
+id = "clear-credentials"
+title = "Jenkins Status: Clear Credentials"
+category = "Jenkins Status"
+
+[contributes.settings]
+title = "Jenkins Status"
+schema = "settings.schema.json"
