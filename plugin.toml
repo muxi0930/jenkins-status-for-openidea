@@ -1,10 +1,10 @@
 id = "muxi0930.jenkins-status"
 name = "Jenkins Status"
-version = "0.1.0"
+version = "0.1.1"
 description = "Monitor Jenkins jobs grouped by views, live traffic-light statuses, configurable auto-refresh, and Build Executor Status directly in the OpenIDEA sidebar."
 authors = ["muxi0930"]
 license = "Apache-2.0"
-change-notes = "0.1.0 — initial release: sidebar Jenkins Status dashboard with live refresh, status filters, recent build history, build triggering, and keychain-backed Basic Auth."
+change-notes = "0.1.1 — add collapsible Build Executor node panels and style running build numbers as blue badges."
 categories = ["tools"]
 icon = "icons/jenkins.svg"
 engines.openidea = "^1.19"
