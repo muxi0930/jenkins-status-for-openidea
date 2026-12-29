@@ -249,9 +249,9 @@ struct RawBuildsResponse {
 #[derive(Debug, Deserialize)]
 struct RawParamsResponse {
     #[serde(default)]
-    property: Vec<RawParamContainer>,
+    property: Vec<Option<RawParamContainer>>,
     #[serde(default)]
-    actions: Vec<RawParamContainer>,
+    actions: Vec<Option<RawParamContainer>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -584,7 +584,8 @@ pub fn parse_job_parameters_response(body: &str) -> Result<Vec<JobParameter>, St
         serde_json::from_str(body).map_err(|e| format!("Failed to parse Jenkins parameters response: {e}"))?;
     let mut seen = std::collections::HashSet::new();
     let mut out = Vec::new();
-    for container in raw.property.into_iter().chain(raw.actions) {
+    // Jenkins may include null placeholders among unrelated actions or properties.
+    for container in raw.property.into_iter().chain(raw.actions).flatten() {
         for def in container.parameter_definitions {
             let name = def.name.trim().to_owned();
             if name.is_empty() || !seen.insert(name.clone()) {
@@ -1091,6 +1092,18 @@ mod tests {
         assert_eq!(summary.busy_executors, 2);
         assert_eq!(summary.idle_executors, 2);
         assert_eq!(summary.queued_items, 1);
+    }
+
+    #[test]
+    fn ignores_null_containers_without_losing_parameters() {
+        let json = r#"{"_class":"hudson.model.FreeStyleProject","actions":[null,{},{"parameterDefinitions":[{"name":"TAG"}]}],"property":[null,{"parameterDefinitions":[{"name":"BRANCH","defaultParameterValue":{"value":"dev"}}]}]}"#;
+        let params = parse_job_parameters_response(json).unwrap();
+        assert_eq!(params.len(), 2);
+        assert_eq!(params[0].name, "BRANCH");
+        assert_eq!(params[0].default_value, "dev");
+        assert_eq!(params[1].name, "TAG");
+        assert!(parse_job_parameters_response(r#"{"actions":[null,{}]}"#).unwrap().is_empty());
+        assert!(parse_job_parameters_response(r#"{"actions":[42]}"#).is_err());
     }
 
     #[test]
